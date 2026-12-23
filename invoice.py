@@ -1,5 +1,7 @@
 """Small invoice helpers: line totals, discounts and tax."""
 
+from decimal import ROUND_HALF_UP, Decimal
+
 
 def line_total(unit_price, quantity):
     return unit_price * quantity
@@ -17,7 +19,10 @@ def apply_discount(amount, percent):
 
 def invoice_total(lines, discount_percent=0, tax_percent=0):
     discounted = apply_discount(subtotal(lines), discount_percent)
-    return round(discounted * (100 + tax_percent) / 100, 2)
+    total = discounted * (100 + tax_percent) / 100
+    # Round the decimal text of the float, not its binary value: 2.675 is
+    # stored as 2.67499..., so round() would give 2.67. Invoices round half up.
+    return float(Decimal(str(total)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def format_money(amount, currency="USD"):
